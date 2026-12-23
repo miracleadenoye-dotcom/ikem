@@ -20,7 +20,7 @@ header{height:52px;background:#17191f;border-bottom:1px solid #2a2e38;display:fl
 .side-item.active{background:#232838;border-color:#3a4a7a}
 .side-item:hover{background:#22262f}
 .editor-wrap{flex:1;display:flex;flex-direction:column;min-width:0;background:#1e2128}
-.editor-toolbar{height:38px;display:flex;gap:8px;align-items:center;padding:0 10px;border-bottom:1px solid #2a2e38;font-size:12px;color:#aaa}
+.editor-toolbar{height:44px;display:flex;gap:6px;align-items:center;padding:0 10px;border-bottom:1px solid #2a2e38;font-size:12px;color:#aaa;flex-wrap:wrap}
 .tool{background:#2a2f3a;border:1px solid #3a4050;color:#fff;padding:5px 9px;border-radius:6px;cursor:pointer;font-size:12px}
 textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:none;resize:none;padding:14px;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6}
 .preview{width:46%;background:#fff;color:#111;display:flex;flex-direction:column;border-left:1px solid #ddd}
@@ -68,7 +68,7 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 <div class="side-item" onclick="useTemplate('ieee')">IEEE Paper</div>
 <div class="side-item" onclick="useTemplate('apa')">APA Paper</div>
 <div class="side-item" onclick="useTemplate('beamer')">Beamer Slides</div>
-<div style="margin-top:auto;font-size:11px;color:#777">Ikem — Prism Clone<br>Auto-saved • Version 1</div>
+<div style="margin-top:auto;font-size:11px;color:#777">Ikem — Prism Clone<br>Auto-saved • Version 2</div>
 </div>
 
 <div class="editor-wrap">
@@ -77,6 +77,9 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 <button class="tool" onclick="insertSnippet('table')">+ Table</button>
 <button class="tool" onclick="insertSnippet('figure')">+ Figure</button>
 <button class="tool" onclick="insertSnippet('citation')">+ Citation</button>
+<button class="tool" onclick="searchArxiv()">🔍 Search arXiv</button>
+<button class="tool" onclick="document.getElementById('imageInput').click()">🖼️ Image → LaTeX</button>
+<input type="file" id="imageInput" hidden accept="image/*" onchange="handleImage(event)">
 <span id="status">Ready • No errors</span>
 <span style="margin-left:auto" id="wordCount"></span>
 </div>
@@ -136,7 +139,6 @@ function clean(t){
 function renderPreview(){
  let txt=editor.value;
  let html='';
- // Beamer slides
  if(txt.includes('\\begin{frame}')){
    let frames=txt.split('\\begin{frame}');
    frames.slice(1).forEach((f,i)=>{
@@ -172,6 +174,36 @@ function insertSnippet(k){
  if(k==='figure') editor.value+='\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.8\\textwidth]{figure.png}\n\\caption{Figure caption}\n\\end{figure}\n';
  if(k==='citation') editor.value+=' \\cite{author2024}';
  renderPreview();
+}
+async function searchArxiv(){
+  let q = prompt("What topic do you want to search on arXiv? e.g. transformer, quantum, SIR model");
+  if(!q) return;
+  document.getElementById('status').innerText = 'Searching arXiv for: ' + q + '...';
+  let res = await fetch('/arxiv?q=' + encodeURIComponent(q));
+  let data = await res.json();
+  if(!data.papers || !data.papers.length){ alert('No papers found'); return; }
+  let msg = data.papers.map((p,i)=> (i+1)+'. '+p.title+'\n'+p.authors+' ('+p.year+')\n'+p.summary+'...\nBibTeX:\n'+p.bibtex+'\n').join('\n---\n');
+  let choice = confirm(msg + '\n\nClick OK to insert the first paper citation into your document.');
+  if(choice){
+    editor.value += '\n% From arXiv: ' + data.papers[0].title + '\n' + data.papers[0].bibtex + '\n\n' + data.papers[0].cite + '\n';
+    renderPreview();
+  }
+  document.getElementById('status').innerText = 'Ready • Found ' + data.papers.length + ' papers';
+}
+async function handleImage(e){
+  let f = e.target.files[0]; if(!f) return;
+  document.getElementById('status').innerText = 'Converting image to LaTeX...';
+  let reader = new FileReader();
+  reader.onload = async () => {
+    let res = await fetch('/image-to-latex', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({image: reader.result})});
+    let data = await res.json();
+    if(data.error){ alert(data.error); return; }
+    editor.value += '\n% From image:\n' + data.text + '\n';
+    renderPreview();
+    document.getElementById('status').innerText = 'Ready • Image converted';
+    alert('Image converted! Check your editor - LaTeX added.');
+  };
+  reader.readAsDataURL(f);
 }
 async function sendChat(){
  let inp=document.getElementById('chatInput'); let prompt=inp.value.trim(); if(!prompt) return; inp.value='';
