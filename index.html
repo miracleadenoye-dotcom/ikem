@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Ikem - Like Prism</title>
+<style>
+body{margin:0;font-family:Arial;display:flex;flex-direction:column;height:100vh}
+header{background:#111;color:white;padding:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+button{padding:8px 12px;border-radius:6px;border:none;cursor:pointer;background:#111;color:white}
+.main{flex:1;display:flex;overflow:hidden}
+textarea{flex:1;padding:15px;font-family:monospace;font-size:14px;border:none;outline:none;resize:none}
+#right{flex:1;display:flex;flex-direction:column;border-left:1px solid #ddd}
+#preview{flex:1;padding:15px;overflow:auto;background:#fafafa;white-space:pre-wrap}
+#chat{height:220px;overflow:auto;padding:10px;background:#fff;border-top:2px solid #4F46E5;font-size:14px}
+.msg{margin:6px 0;padding:8px;border-radius:8px;background:#f0f0ff}
+.ai-bar{display:flex;gap:8px;padding:10px;background:#eee}
+.ai-bar input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc}
+.ai-bar button{background:#4F46E5}
+select{padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<b>IKEM ✍️ Interactive</b>
+<div>
+<button onclick="document.getElementById('fileInput').click()">📂 Import Material</button>
+<input type="file" id="fileInput" hidden accept=".tex,.txt,.md,.pdf" onchange="importFile(event)">
+<button onclick="compile()">Compile</button>
+<button onclick="downloadTex()">Download .tex</button>
+<button onclick="downloadPDF()">Download PDF</button>
+</div>
+</header>
+
+<div class="main">
+<textarea id="editor">\documentclass{article}
+\begin{document}
+\section{Introduction}
+Write here...
+\end{document}</textarea>
+<div id="right">
+<div id="preview">Preview here</div>
+<div id="chat"><b>💬 Ikem Chat:</b><div id="chatBox">Hi! Ask me anything. I go explain, or I go write for editor if you say "write".</div></div>
+</div>
+</div>
+
+<div class="ai-bar">
+<select id="mode">
+<option value="write">✍️ Write Paper</option>
+<option value="slides">📊 Create Slides</option>
+<option value="chat">💬 Just Chat</option>
+</select>
+<input id="prompt" type="text" placeholder="Type... e.g. Create slides on Mathematical Modelling, 10 slides">
+<button onclick="askAI()">Send ➤</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/latex.js@0.12.6/dist/latex.min.js"></script>
+<script>
+let uploadedText = "";
+let history = "";
+
+function importFile(e){
+  let f = e.target.files[0]; if(!f) return;
+  let r = new FileReader();
+  r.onload = ()=>{
+    if(f.name.endsWith('.tex') || f.name.endsWith('.txt') || f.name.endsWith('.md')){
+      document.getElementById('editor').value = r.result;
+    } else {
+      uploadedText = r.result;
+      alert("Material uploaded! Now tell Ikem: 'Use my uploaded material'");
+    }
+    compile();
+  };
+  r.readAsText(f);
+}
+
+async function askAI(){
+  let prompt = document.getElementById('prompt').value;
+  let mode = document.getElementById('mode').value;
+  let editor = document.getElementById('editor');
+  if(!prompt) return alert("Type wetin you want Ikem to do");
+  document.getElementById('prompt').value = "Ikem dey think... wait small...";
+  history += "\nUser: " + prompt;
+  let res = await fetch('/ai', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ prompt, doc: editor.value + "\n" + uploadedText, history, mode })
+  });
+  let data = await res.json();
+  if(data.error) return alert(data.error);
+  history += "\nIkem: " + data.text;
+  if(mode === "chat"){
+    document.getElementById('chatBox').innerHTML += `<div class="msg"><b>You:</b> ${prompt}<br><b>Ikem:</b> ${data.text}</div>`;
+    document.getElementById('chat').scrollTop = 99999;
+  } else {
+    document.getElementById('chatBox').innerHTML += `<div class="msg">I don write am inside editor. Check am! If you want change, tell me "make am longer" or "fix this part".</div>`;
+    editor.value = "";
+    let text = data.text;
+    let i = 0;
+    let t = setInterval(()=>{
+      editor.value += text[i]; i++;
+      if(i >= text.length){ clearInterval(t); compile(); }
+    }, 5);
+  }
+  document.getElementById('prompt').value = "";
+}
+
+document.getElementById('prompt').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){ askAI(); }
+});
+
+function compile(){
+  let tex = document.getElementById('editor').value;
+  let p = document.getElementById('preview');
+  // IF NA SLIDES, show am as slides cards, no use latex.js
+  if(tex.includes('beamer')){
+    let frames = tex.split('\\begin{frame}');
+    let html = '<h2>📊 Your Slides Preview - ' + (frames.length-1) + ' slides</h2>';
+    frames.slice(1).forEach((f, idx)=>{
+      let title = (f.match(/\\frametitle\{([^}]+)\}/)||[])[1] || 'Slide ' + (idx+1);
+      let clean = f.replace(/\\frametitle\{[^}]+\}/g,'').replace(/\\begin\{[^}]+\}/g,'').replace(/\\end\{[^}]+\}/g,'').replace(/\\item/g,'• ').replace(/\\/g,'');
+      html += `<div style="border:2px solid #4F46E5;border-radius:12px;padding:15px;margin:10px 0;background:white"><b>Slide ${idx+1}: ${title}</b><br><br>${clean.replace(/\n/g,'<br>')}</div>`;
+    });
+    p.innerHTML = html + '<br><i>For real PDF, click Download PDF / Print — your beamer LaTeX go compile as real slides.</i>';
+    return;
+  }
+  try{
+    let cleanTex = tex.replace(/\\begin\{equation\}/g,'$$').replace(/\\end\{equation\}/g,'$$');
+    let html = latexjs.parse(cleanTex, {generator: new latexjs.HtmlGenerator({hyphenate:false})}).domFragment();
+    p.innerHTML = ""; p.appendChild(html);
+  }catch(e){
+    p.innerText = tex;
+  }
+}
+
+function downloadTex(){
+  let blob = new Blob([document.getElementById('editor').value], {type:'text/plain'});
+  let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'main.tex'; a.click();
+}
+function downloadPDF(){ window.print(); }
+</script>
+</body>
+</html>
