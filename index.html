@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box;font-family:Inter,system-ui,Arial}
 body{margin:0;background:#0f1115;color:#e6e6e6;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{height:52px;background:#17191f;border-bottom:1px solid #2a2e38;display:flex;align-items:center;gap:10px;padding:0 12px}
+header{min-height:52px;background:#17191f;border-bottom:1px solid #2a2e38;display:flex;align-items:center;gap:10px;padding:6px 12px;flex-wrap:wrap;flex-shrink:0}
 .logo{font-weight:800;font-size:18px}.logo span{color:#7aa2ff}
 .proj{background:#22262f;border:1px solid #333;padding:6px 10px;border-radius:8px;font-size:13px;cursor:pointer}
 .spacer{flex:1}.topbtn{background:#2a2f3a;color:#fff;border:1px solid #3a4050;padding:8px 11px;border-radius:8px;cursor:pointer;font-size:13px}
@@ -20,7 +20,8 @@ header{height:52px;background:#17191f;border-bottom:1px solid #2a2e38;display:fl
 .side-item.active{background:#232838;border:1px solid #3a4a7a}
 .history-item,.comment{padding:8px 10px;border-radius:8px;background:#1c1f27;font-size:12px;cursor:pointer}
 .editor-wrap{flex:1;display:flex;flex-direction:column;min-width:0;background:#1e2128}
-.editor-toolbar{height:44px;display:flex;gap:6px;align-items:center;padding:0 10px;border-bottom:1px solid #2a2e38;font-size:12px;color:#aaa;flex-wrap:wrap}
+.editor-toolbar{min-height:44px;height:auto;flex-shrink:0;display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid #2a2e38;font-size:12px;color:#aaa;flex-wrap:wrap}
+#status{flex-basis:100%;order:10;color:#9fb4ff}
 .tool{background:#2a2f3a;border:1px solid #3a4050;color:#fff;padding:5px 9px;border-radius:6px;cursor:pointer;font-size:12px}
 textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:none;resize:none;padding:14px;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6}
 .preview{width:44%;background:#fff;color:#111;display:flex;flex-direction:column;border-left:1px solid #ddd}
@@ -29,13 +30,13 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 .paper h1{font-size:24px}.paper h2{font-size:17px;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:4px}
 .paper p,.paper li{font-size:14.5px;line-height:1.7;color:#222}
 .slide{background:#f8f9ff;border:1px solid #dbe2ff;border-radius:12px;padding:18px;margin-bottom:14px}
-.chatbar{min-height:92px;background:#17191f;border-top:1px solid #2a2e38;display:flex;gap:10px;padding:10px 14px}
+.chatbar{min-height:92px;background:#17191f;border-top:1px solid #2a2e38;display:flex;gap:10px;padding:10px 14px;flex-shrink:0}
 .chat-modes{display:flex;flex-direction:column;gap:6px}
 .mode{font-size:11px;padding:6px 8px;border-radius:20px;background:#22262f;border:1px solid #333;cursor:pointer;text-align:center}
 .mode.active{background:#fff;color:#000;font-weight:700}
-.chat-input{flex:1;display:flex;gap:8px}
-.chat-input input{flex:1;background:#22262f;border:1px solid #333;border-radius:10px;color:#fff;padding:12px;outline:none;font-size:14px}
-.send{background:#fff;color:#000;border:none;padding:0 18px;border-radius:10px;font-weight:700;cursor:pointer}
+.chat-input{flex:1;display:flex;gap:8px;align-items:flex-start}
+.chat-input input{flex:1;min-width:0;background:#22262f;border:1px solid #333;border-radius:10px;color:#fff;padding:12px;outline:none;font-size:14px}
+.send{background:#fff;color:#000;border:none;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer}
 .diff{border:1px solid #ffd166;background:#fff8e1;color:#111;padding:10px;border-radius:8px;margin:10px;font-size:13px}
 .diff button{margin-right:6px;padding:6px 10px;border-radius:6px;border:none;cursor:pointer;font-weight:700}
 .keep{background:#16a34a;color:#fff}.undo{background:#eee}
@@ -55,7 +56,10 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 <h1>IKEM <span style="color:#7aa2ff">✦</span></h1>
 <p>Login to save your papers in the cloud and open them on any device.</p>
 <input id="authEmail" type="email" placeholder="Email">
-<input id="authPass" type="password" placeholder="Password (at least 6 characters)">
+<div style="position:relative">
+<input id="authPass" type="password" placeholder="Password (at least 6 characters)" style="padding-right:52px">
+<button type="button" onclick="togglePass()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:6px 8px;background:transparent;color:#fff">👁️</button>
+</div>
 <div id="authMsg"></div>
 <button class="btn-white" onclick="login()">Login</button>
 <button class="btn-dark" onclick="signup()">Create account</button>
@@ -86,7 +90,7 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 <div class="side-title">Comments</div>
 <div id="commentList"></div>
 <input id="commentInput" placeholder="Add comment..." style="background:#22262f;border:1px solid #333;color:#fff;padding:8px;border-radius:8px;width:100%" onkeydown="if(event.key==='Enter')addComment()">
-<div style="margin-top:auto;font-size:11px;color:#777">Ikem V4 • Cloud Save</div>
+<div style="margin-top:auto;font-size:11px;color:#777">Ikem V4.1 • Cloud Save</div>
 </div>
 <div class="editor-wrap">
 <div class="editor-toolbar">
@@ -96,7 +100,8 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 <button class="tool" onclick="searchArxiv()">🔍 arXiv</button>
 <button class="tool" onclick="document.getElementById('imageInput').click()">🖼️ Image → LaTeX</button>
 <input type="file" id="imageInput" hidden accept="image/*" onchange="handleImage(event)">
-<span id="status">Ready</span><span style="margin-left:auto" id="wordCount"></span>
+<span id="wordCount"></span>
+<span id="status">Ready</span>
 </div>
 <textarea id="editor" oninput="renderPreview();queueSave()"></textarea>
 <div id="diffBox"></div>
@@ -128,13 +133,14 @@ let editor=document.getElementById('editor');
 let defaultDoc=`\\documentclass[11pt]{article}\n\\usepackage{amsmath,graphicx}\n\\title{Mathematical Modelling}\n\\author{Ikem}\n\\begin{document}\n\\maketitle\n\\section{Introduction}\nMathematical modelling is the process of using mathematics to represent real-world problems.\n\\section{Steps}\n\\begin{itemize}\n\\item Formulate the problem\n\\item Build the model\n\\item Solve and validate\n\\end{itemize}\n\\end{document}`;
 editor.value=defaultDoc;
 function msg(t){document.getElementById('authMsg').innerText=t;}
+function togglePass(){let p=document.getElementById('authPass');p.type=p.type==='password'?'text':'password';}
 async function signup(){
   let email=document.getElementById('authEmail').value.trim(),pass=document.getElementById('authPass').value;
   if(!email||pass.length<6)return msg('Enter email and password of at least 6 characters.');
   msg('Creating account...');
   let {data,error}=await supabaseClient.auth.signUp({email,password:pass});
   if(error)return msg(error.message);
-  if(data.session){msg('Account created. Loading...');}
+  if(data.session)msg('Account created. Loading...');
   else msg('Account created. Check your email and click the confirmation link, then come back and Login.');
 }
 async function login(){
@@ -150,18 +156,18 @@ supabaseClient.auth.onAuthStateChange(async(event,session)=>{
 });
 async function loadProjects(){
   let {data,error}=await supabaseClient.from('projects').select('*').order('updated_at',{ascending:false});
-  if(error){document.getElementById('status').innerText='Cloud error: '+error.message;return;}
+  if(error){document.getElementById('status').innerText='Cloud error: '+error.message;document.getElementById('projectList').innerHTML='<div style="font-size:12px;color:#ff9c9c">Cloud error</div>';return;}
   if(!data.length){await createProject('Mathematical Modelling',defaultDoc);return;}
   renderProjectList(data);openProject(data[0]);
 }
 function renderProjectList(list){
-  document.getElementById('projectList').innerHTML=list.map(p=>`<div class="side-item ${currentProject&&p.id===currentProject.id?'active':''}" onclick="openById('${p.id}')">📄 ${p.title}</div>`).join('');
   window._projects=list;
+  document.getElementById('projectList').innerHTML=list.map(p=>`<div class="side-item ${currentProject&&p.id===currentProject.id?'active':''}" onclick="openById('${p.id}')">📄 ${p.title}</div>`).join('');
 }
 async function openById(id){await saveToCloud();let p=window._projects.find(x=>x.id===id);if(p)openProject(p);}
 function openProject(p){currentProject=p;editor.value=p.content||defaultDoc;document.getElementById('projName').innerText='📄 '+p.title+' ✏️';renderPreview();if(window._projects)renderProjectList(window._projects);document.getElementById('status').innerText='Loaded from cloud ✓';}
 async function createProject(title,content){
-  let {data,error}=await supabaseClient.from('projects').insert({user_id:currentUser.id,title,content}).select().single();
+  let {error}=await supabaseClient.from('projects').insert({user_id:currentUser.id,title,content});
   if(error){alert(error.message);return;}
   await loadProjects();
 }
