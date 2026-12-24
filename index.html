@@ -3,67 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ikem - Like Prism</title>
+<title>Ikem</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:Inter,system-ui,Arial}
 body{margin:0;background:#0f1115;color:#e6e6e6;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 header{height:52px;background:#17191f;border-bottom:1px solid #2a2e38;display:flex;align-items:center;gap:10px;padding:0 12px}
-.logo{font-weight:800;font-size:18px} .logo span{color:#7aa2ff}
-.proj{background:#22262f;border:1px solid #333;padding:6px 10px;border-radius:8px;font-size:13px}
-.spacer{flex:1}
-.topbtn{background:#2a2f3a;color:#fff;border:1px solid #3a4050;padding:8px 11px;border-radius:8px;cursor:pointer;font-size:13px}
+.logo{font-weight:800;font-size:18px}.logo span{color:#7aa2ff}
+.proj{background:#22262f;border:1px solid #333;padding:6px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+.spacer{flex:1}.topbtn{background:#2a2f3a;color:#fff;border:1px solid #3a4050;padding:8px 11px;border-radius:8px;cursor:pointer;font-size:13px}
 .topbtn.primary{background:#fff;color:#000;font-weight:700;border:none}
 .main{flex:1;display:flex;min-height:0}
-.sidebar{width:225px;background:#14161c;border-right:1px solid #2a2e38;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.sidebar{width:230px;background:#14161c;border-right:1px solid #2a2e38;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
 .side-title{font-size:11px;letter-spacing:1px;color:#888;text-transform:uppercase;margin-top:10px}
-.side-item{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;background:#1c1f27}
+.side-item{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;background:#1c1f27;word-break:break-word}
 .side-item.active{background:#232838;border:1px solid #3a4a7a}
-.history-item{padding:8px 10px;border-radius:8px;background:#1c1f27;font-size:12px;cursor:pointer}
-.comment{padding:8px 10px;border-radius:8px;background:#232838;font-size:12px}
+.history-item,.comment{padding:8px 10px;border-radius:8px;background:#1c1f27;font-size:12px;cursor:pointer}
 .editor-wrap{flex:1;display:flex;flex-direction:column;min-width:0;background:#1e2128}
 .editor-toolbar{height:44px;display:flex;gap:6px;align-items:center;padding:0 10px;border-bottom:1px solid #2a2e38;font-size:12px;color:#aaa;flex-wrap:wrap}
 .tool{background:#2a2f3a;border:1px solid #3a4050;color:#fff;padding:5px 9px;border-radius:6px;cursor:pointer;font-size:12px}
 textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:none;resize:none;padding:14px;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6}
 .preview{width:44%;background:#fff;color:#111;display:flex;flex-direction:column;border-left:1px solid #ddd}
 .preview-head{height:38px;border-bottom:1px solid #eee;display:flex;align-items:center;padding:0 12px;font-size:12px;color:#666;gap:8px}
-.preview-body{flex:1;overflow:auto;padding:22px 26px}
-.paper{max-width:720px;margin:0 auto}
-.paper h1{font-size:24px} .paper h2{font-size:17px;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:4px}
-.paper p{font-size:14.5px;line-height:1.7;color:#222} .paper li{font-size:14.5px;line-height:1.6;margin:6px 0}
+.preview-body{flex:1;overflow:auto;padding:22px 26px}.paper{max-width:720px;margin:0 auto}
+.paper h1{font-size:24px}.paper h2{font-size:17px;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:4px}
+.paper p,.paper li{font-size:14.5px;line-height:1.7;color:#222}
 .slide{background:#f8f9ff;border:1px solid #dbe2ff;border-radius:12px;padding:18px;margin-bottom:14px}
-.slide h3{margin:0 0 8px;font-size:17px}
-.chatbar{height:92px;background:#17191f;border-top:1px solid #2a2e38;display:flex;gap:10px;padding:10px 14px;align-items:flex-start}
+.chatbar{min-height:92px;background:#17191f;border-top:1px solid #2a2e38;display:flex;gap:10px;padding:10px 14px}
 .chat-modes{display:flex;flex-direction:column;gap:6px}
 .mode{font-size:11px;padding:6px 8px;border-radius:20px;background:#22262f;border:1px solid #333;cursor:pointer;text-align:center}
 .mode.active{background:#fff;color:#000;font-weight:700}
 .chat-input{flex:1;display:flex;gap:8px}
 .chat-input input{flex:1;background:#22262f;border:1px solid #333;border-radius:10px;color:#fff;padding:12px;outline:none;font-size:14px}
 .send{background:#fff;color:#000;border:none;padding:0 18px;border-radius:10px;font-weight:700;cursor:pointer}
-.diff{border:1px solid #ffd166;background:#fff8e1;color:#111;padding:10px;border-radius:8px;margin:10px 0;font-size:13px}
+.diff{border:1px solid #ffd166;background:#fff8e1;color:#111;padding:10px;border-radius:8px;margin:10px;font-size:13px}
 .diff button{margin-right:6px;padding:6px 10px;border-radius:6px;border:none;cursor:pointer;font-weight:700}
-.keep{background:#16a34a;color:#fff} .undo{background:#eee}
+.keep{background:#16a34a;color:#fff}.undo{background:#eee}
+#authBox{position:fixed;inset:0;background:#0f1115;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:380px;background:#17191f;border:1px solid #2a2e38;border-radius:16px;padding:28px}
+.auth-card h1{margin:0 0 6px}.auth-card p{color:#999;font-size:13px;line-height:1.5}
+.auth-card input{width:100%;background:#22262f;border:1px solid #333;border-radius:10px;color:#fff;padding:13px;margin:8px 0;outline:none}
+.auth-card button{width:100%;padding:13px;border-radius:10px;border:none;font-weight:700;cursor:pointer;margin-top:8px}
+.btn-white{background:#fff;color:#000}.btn-dark{background:#2a2f3a;color:#fff;border:1px solid #3a4050!important}
+#authMsg{font-size:13px;color:#ffd166;min-height:20px}
 @media(max-width:900px){.sidebar{display:none}.preview{display:none}}
 </style>
 </head>
 <body>
+<div id="authBox">
+<div class="auth-card">
+<h1>IKEM <span style="color:#7aa2ff">✦</span></h1>
+<p>Login to save your papers in the cloud and open them on any device.</p>
+<input id="authEmail" type="email" placeholder="Email">
+<input id="authPass" type="password" placeholder="Password (at least 6 characters)">
+<div id="authMsg"></div>
+<button class="btn-white" onclick="login()">Login</button>
+<button class="btn-dark" onclick="signup()">Create account</button>
+</div>
+</div>
 <header>
 <div class="logo">IKEM <span>✦</span></div>
-<div class="proj" id="projName">📄 Mathematical Modelling</div>
+<div class="proj" id="projName" onclick="renameProject()">📄 Untitled Project ✏️</div>
 <div class="spacer"></div>
+<span id="userEmail" style="font-size:12px;color:#999"></span>
 <button class="topbtn" onclick="shareProject()">🔗 Share</button>
 <button class="topbtn" onclick="saveVersion()">🕒 Save Version</button>
-<button class="topbtn" onclick="importFile()">📂 Import</button>
 <button class="topbtn" onclick="newProject()">+ New</button>
 <button class="topbtn" onclick="downloadTex()">Download .tex</button>
+<button class="topbtn" onclick="logout()">Logout</button>
 <button class="topbtn primary" onclick="compile()">Compile ▸</button>
 </header>
 <div class="main">
 <div class="sidebar">
-<div class="side-title">Projects</div>
-<div class="side-item active" onclick="loadProject('paper')">📄 Research Paper</div>
-<div class="side-item" onclick="loadProject('slides')">📊 Beamer Slides</div>
-<div class="side-item" onclick="loadProject('notes')">📝 Lecture Notes</div>
-<div class="side-item" onclick="loadProject('problem')">🧮 Problem Set</div>
+<div class="side-title">My Projects (Cloud)</div>
+<div id="projectList"><div style="font-size:12px;color:#777">Loading...</div></div>
 <div class="side-title">Templates</div>
 <div class="side-item" onclick="useTemplate('ieee')">IEEE Paper</div>
 <div class="side-item" onclick="useTemplate('apa')">APA Paper</div>
@@ -73,25 +86,23 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 <div class="side-title">Comments</div>
 <div id="commentList"></div>
 <input id="commentInput" placeholder="Add comment..." style="background:#22262f;border:1px solid #333;color:#fff;padding:8px;border-radius:8px;width:100%" onkeydown="if(event.key==='Enter')addComment()">
-<div style="margin-top:auto;font-size:11px;color:#777">Ikem — Prism Clone<br>Version 3 • Auto-saved</div>
+<div style="margin-top:auto;font-size:11px;color:#777">Ikem V4 • Cloud Save</div>
 </div>
 <div class="editor-wrap">
 <div class="editor-toolbar">
 <button class="tool" onclick="insertSnippet('equation')">+ Equation</button>
 <button class="tool" onclick="insertSnippet('table')">+ Table</button>
 <button class="tool" onclick="insertSnippet('figure')">+ Figure</button>
-<button class="tool" onclick="insertSnippet('citation')">+ Citation</button>
-<button class="tool" onclick="searchArxiv()">🔍 Search arXiv</button>
+<button class="tool" onclick="searchArxiv()">🔍 arXiv</button>
 <button class="tool" onclick="document.getElementById('imageInput').click()">🖼️ Image → LaTeX</button>
 <input type="file" id="imageInput" hidden accept="image/*" onchange="handleImage(event)">
-<span id="status">Ready • No errors</span>
-<span style="margin-left:auto" id="wordCount"></span>
+<span id="status">Ready</span><span style="margin-left:auto" id="wordCount"></span>
 </div>
-<textarea id="editor" oninput="renderPreview();saveLocal()"></textarea>
+<textarea id="editor" oninput="renderPreview();queueSave()"></textarea>
 <div id="diffBox"></div>
 </div>
 <div class="preview">
-<div class="preview-head"><span>● PDF Preview</span><span>Live</span><button style="margin-left:auto" onclick="downloadPDF()">Download PDF</button></div>
+<div class="preview-head"><span>● PDF Preview</span><span>Live</span><button style="margin-left:auto" onclick="window.print()">Download PDF</button></div>
 <div class="preview-body"><div class="paper" id="preview"></div></div>
 </div>
 </div>
@@ -102,90 +113,157 @@ textarea{flex:1;width:100%;background:#1e2128;color:#e6e6e6;border:none;outline:
 <div class="mode" id="modeSlides" onclick="setMode('slides')">📊 Slides</div>
 </div>
 <div class="chat-input">
-<input id="chatInput" placeholder="Ask Ikem... e.g. Make introduction longer, Fix my equation, Add a table..." onkeydown="if(event.key==='Enter')sendChat()">
-<button class="tool" onclick="startVoice()" title="Voice">🎤</button>
+<input id="chatInput" placeholder="Ask Ikem..." onkeydown="if(event.key==='Enter')sendChat()">
+<button class="tool" onclick="startVoice()">🎤</button>
 <button class="send" onclick="sendChat()">Send ➤</button>
 </div>
 </div>
-<input type="file" id="fileInput" hidden onchange="handleFile(event)">
 <script>
-let mode='chat', lastDoc='', history=[];
+const supabaseClient = supabase.createClient(
+  'https://xjdepxqsmqodceuiimsn.supabase.co',
+  'sb_publishable_sv45O1ggMAnqhsF2YzWmQg_5Y_Qqc5B'
+);
+let mode='chat',lastDoc='',history=[],currentUser=null,currentProject=null,saveTimer=null;
 let editor=document.getElementById('editor');
 let defaultDoc=`\\documentclass[11pt]{article}\n\\usepackage{amsmath,graphicx}\n\\title{Mathematical Modelling}\n\\author{Ikem}\n\\begin{document}\n\\maketitle\n\\section{Introduction}\nMathematical modelling is the process of using mathematics to represent real-world problems.\n\\section{Steps}\n\\begin{itemize}\n\\item Formulate the problem\n\\item Build the model\n\\item Solve and validate\n\\end{itemize}\n\\end{document}`;
 editor.value=defaultDoc;
-function clean(t){ return t.replace(/\\textbf\{([^}]+)\}/g,'<b>$1</b>').replace(/\\textit\{([^}]+)\}/g,'<i>$1</i>').replace(/\\emph\{([^}]+)\}/g,'<i>$1</i>').replace(/\\section\{([^}]+)\}/g,'<h2>$1</h2>').replace(/\\subsection\{([^}]+)\}/g,'<h3>$1</h3>').replace(/\\title\{([^}]+)\}/g,'<h1>$1</h1>').replace(/\\item\s*/g,'<li>').replace(/\\begin\{itemize\}|\\end\{itemize\}|\\begin\{enumerate\}|\\end\{enumerate\}/g,'').replace(/\\maketitle|\\begin\{document\}|\\end\{document\}|\\documentclass.*|\\usepackage.*|\\author\{[^}]*\}/g,'').replace(/[{}]/g,''); }
+function msg(t){document.getElementById('authMsg').innerText=t;}
+async function signup(){
+  let email=document.getElementById('authEmail').value.trim(),pass=document.getElementById('authPass').value;
+  if(!email||pass.length<6)return msg('Enter email and password of at least 6 characters.');
+  msg('Creating account...');
+  let {data,error}=await supabaseClient.auth.signUp({email,password:pass});
+  if(error)return msg(error.message);
+  if(data.session){msg('Account created. Loading...');}
+  else msg('Account created. Check your email and click the confirmation link, then come back and Login.');
+}
+async function login(){
+  let email=document.getElementById('authEmail').value.trim(),pass=document.getElementById('authPass').value;
+  msg('Logging in...');
+  let {error}=await supabaseClient.auth.signInWithPassword({email,password:pass});
+  if(error)msg(error.message);
+}
+async function logout(){await saveToCloud();await supabaseClient.auth.signOut();location.reload();}
+supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+  if(session?.user){currentUser=session.user;document.getElementById('authBox').style.display='none';document.getElementById('userEmail').innerText=currentUser.email;await loadProjects();}
+  else{document.getElementById('authBox').style.display='flex';}
+});
+async function loadProjects(){
+  let {data,error}=await supabaseClient.from('projects').select('*').order('updated_at',{ascending:false});
+  if(error){document.getElementById('status').innerText='Cloud error: '+error.message;return;}
+  if(!data.length){await createProject('Mathematical Modelling',defaultDoc);return;}
+  renderProjectList(data);openProject(data[0]);
+}
+function renderProjectList(list){
+  document.getElementById('projectList').innerHTML=list.map(p=>`<div class="side-item ${currentProject&&p.id===currentProject.id?'active':''}" onclick="openById('${p.id}')">📄 ${p.title}</div>`).join('');
+  window._projects=list;
+}
+async function openById(id){await saveToCloud();let p=window._projects.find(x=>x.id===id);if(p)openProject(p);}
+function openProject(p){currentProject=p;editor.value=p.content||defaultDoc;document.getElementById('projName').innerText='📄 '+p.title+' ✏️';renderPreview();if(window._projects)renderProjectList(window._projects);document.getElementById('status').innerText='Loaded from cloud ✓';}
+async function createProject(title,content){
+  let {data,error}=await supabaseClient.from('projects').insert({user_id:currentUser.id,title,content}).select().single();
+  if(error){alert(error.message);return;}
+  await loadProjects();
+}
+async function newProject(){let title=prompt('Project name:','Untitled Project');if(!title)return;await saveToCloud();await createProject(title,defaultDoc);}
+async function renameProject(){if(!currentProject)return;let title=prompt('Rename project:',currentProject.title);if(!title)return;currentProject.title=title;document.getElementById('projName').innerText='📄 '+title+' ✏️';await saveToCloud();await refreshList();}
+async function refreshList(){let {data}=await supabaseClient.from('projects').select('*').order('updated_at',{ascending:false});if(data)renderProjectList(data);}
+function queueSave(){document.getElementById('status').innerText='Saving to cloud...';clearTimeout(saveTimer);saveTimer=setTimeout(saveToCloud,1200);}
+async function saveToCloud(){
+  if(!currentUser||!currentProject)return;
+  let {error}=await supabaseClient.from('projects').update({title:currentProject.title,content:editor.value,updated_at:new Date().toISOString()}).eq('id',currentProject.id);
+  document.getElementById('status').innerText=error?'Save failed: '+error.message:'Saved to cloud ✓';
+}
+function clean(t){return t.replace(/\\textbf\{([^}]+)\}/g,'<b>$1</b>').replace(/\\textit\{([^}]+)\}/g,'<i>$1</i>').replace(/\\emph\{([^}]+)\}/g,'<i>$1</i>').replace(/\\section\{([^}]+)\}/g,'<h2>$1</h2>').replace(/\\subsection\{([^}]+)\}/g,'<h3>$1</h3>').replace(/\\title\{([^}]+)\}/g,'<h1>$1</h1>').replace(/\\item\s*/g,'<li>').replace(/\\begin\{itemize\}|\\end\{itemize\}|\\begin\{enumerate\}|\\end\{enumerate\}/g,'').replace(/\\maketitle|\\begin\{document\}|\\end\{document\}|\\documentclass.*|\\usepackage.*|\\author\{[^}]*\}/g,'').replace(/[{}]/g,'');}
 function renderPreview(){
- let txt=editor.value; let html='';
- if(txt.includes('\\begin{frame}')){
-   let frames=txt.split('\\begin{frame}');
-   frames.slice(1).forEach((f,i)=>{
-     let title=(f.match(/\\frametitle\{([^}]+)\}/)||f.match(/\{([^}]+)\}/)||['','Slide '+(i+1)])[1];
-     let body=f.replace(/\\frametitle\{[^}]+\}/,'').replace(/\\end\{frame\}.*/s,'');
-     body=clean(body).replace(/<li>/g,'<li>• ');
-     html+=`<div class="slide"><h3>Slide ${i+1}: ${clean(title)}</h3><div>${body}</div></div>`;
-   });
- } else { html=clean(txt).split('\n').map(l=>{ l=l.trim(); if(!l) return ''; if(l.startsWith('<h')) return l; if(l.startsWith('<li>')) return '<ul>'+l+'</ul>'; return '<p>'+l+'</p>'; }).join(''); }
- document.getElementById('preview').innerHTML=html||'<p style="color:#999">Start typing...</p>';
- document.getElementById('wordCount').innerText=txt.split(/\s+/).length+' words';
+  let txt=editor.value,html='';
+  if(txt.includes('\\begin{frame}')){
+    txt.split('\\begin{frame}').slice(1).forEach((f,i)=>{
+      let title=(f.match(/\\frametitle\{([^}]+)\}/)||['','Slide '+(i+1)])[1];
+      let body=clean(f.replace(/\\frametitle\{[^}]+\}/,'').replace(/\\end\{frame\}.*/s,''));
+      html+=`<div class="slide"><h3>Slide ${i+1}: ${clean(title)}</h3><div>${body}</div></div>`;
+    });
+  }else{
+    html=clean(txt).split('\n').map(l=>{l=l.trim();if(!l)return'';if(l.startsWith('<h'))return l;if(l.startsWith('<li>'))return '<ul>'+l+'</ul>';return '<p>'+l+'</p>';}).join('');
+  }
+  document.getElementById('preview').innerHTML=html||'<p style="color:#999">Start typing...</p>';
+  document.getElementById('wordCount').innerText=txt.split(/\s+/).filter(Boolean).length+' words';
 }
-function setMode(m){ mode=m; ['modeChat','modeEdit','modeSlides'].forEach(id=>document.getElementById(id).classList.remove('active')); document.getElementById(m==='chat'?'modeChat':m==='edit'?'modeEdit':'modeSlides').classList.add('active'); }
-function saveLocal(){ localStorage.setItem('ikem_doc',editor.value); }
-function loadProject(t){ if(t==='slides'){ document.getElementById('projName').innerText='📊 Beamer Slides'; setMode('slides'); } else if(t==='notes'){ document.getElementById('projName').innerText='📝 Lecture Notes'; } else if(t==='problem'){ document.getElementById('projName').innerText='🧮 Problem Set'; } else { document.getElementById('projName').innerText='📄 Research Paper'; } renderPreview(); }
-function useTemplate(t){ if(t==='ieee') editor.value=`\\documentclass[conference]{IEEEtran}\n\\title{Title}\n\\author{Author}\n\\begin{document}\n\\maketitle\n\\begin{abstract}Abstract here.\\end{abstract}\n\\section{Introduction}\nIntroduction here.\n\\end{document}`; if(t==='apa') editor.value=`\\documentclass[man]{apa7}\n\\title{Title}\n\\author{Author}\n\\begin{document}\n\\maketitle\n\\section{Introduction}\nIntroduction here.\n\\end{document}`; if(t==='beamer') editor.value=`\\documentclass{beamer}\n\\usetheme{Madrid}\n\\begin{document}\n\\begin{frame}\n\\frametitle{Title Slide}\nContent here.\n\\end{frame}\n\\end{document}`; renderPreview(); saveLocal(); }
-function insertSnippet(k){ if(k==='equation') editor.value+='\n\\begin{equation}\nE = mc^2\n\\end{equation}\n'; if(k==='table') editor.value+='\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{|c|c|}\n\\hline A & B \\\\ \\hline\n1 & 2 \\\\ \\hline\n\\end{tabular}\n\\caption{Table caption}\n\\end{table}\n'; if(k==='figure') editor.value+='\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.8\\textwidth]{figure.png}\n\\caption{Figure caption}\n\\end{figure}\n'; if(k==='citation') editor.value+=' \\cite{author2024}'; renderPreview(); }
-async function searchArxiv(){ let q=prompt("What topic do you want to search on arXiv?"); if(!q) return; document.getElementById('status').innerText='Searching arXiv...'; let res=await fetch('/arxiv?q='+encodeURIComponent(q)); let data=await res.json(); if(!data.papers?.length){ alert('No papers found'); return; } let msg=data.papers.map((p,i)=>(i+1)+'. '+p.title+'\n'+p.authors+' ('+p.year+')\n'+p.summary+'...\nBibTeX:\n'+p.bibtex).join('\n---\n'); if(confirm(msg+'\n\nOK to insert first paper?')){ editor.value+='\n% From arXiv: '+data.papers[0].title+'\n'+data.papers[0].bibtex+'\n\n'+data.papers[0].cite+'\n'; renderPreview(); } document.getElementById('status').innerText='Ready • Found '+data.papers.length+' papers'; }
-async function handleImage(e){ let f=e.target.files[0]; if(!f) return; document.getElementById('status').innerText='Converting image to LaTeX...'; let r=new FileReader(); r.onload=async()=>{ let res=await fetch('/image-to-latex',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:r.result})}); let data=await res.json(); if(data.error){ alert(data.error); return; } editor.value+='\n% From image:\n'+data.text+'\n'; renderPreview(); document.getElementById('status').innerText='Ready • Image converted'; }; r.readAsDataURL(f); }
-async function sendChat(){ let inp=document.getElementById('chatInput'); let prompt=inp.value.trim(); if(!prompt) return; inp.value=''; document.getElementById('status').innerText='Ikem is thinking...'; let res=await fetch('/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,doc:editor.value,history:history.join('\n'),mode:mode==='chat'?'chat':mode==='slides'?'slides':'edit'})}); let data=await res.json(); if(data.error){ document.getElementById('status').innerText='Error: '+data.error; return; } if(mode==='chat'){ alert('Ikem: '+data.text.slice(0,1000)); } else { lastDoc=editor.value; editor.value=data.text; document.getElementById('diffBox').innerHTML=`<div class="diff"><b>AI suggested changes.</b><br><button class="keep" onclick="keepEdit()">✓ Keep</button><button class="undo" onclick="undoEdit()">↩ Undo</button></div>`; renderPreview(); } document.getElementById('status').innerText='Ready • No errors'; history.push('User: '+prompt); }
-function keepEdit(){ document.getElementById('diffBox').innerHTML=''; saveLocal(); saveVersion(true); }
-function undoEdit(){ editor.value=lastDoc; document.getElementById('diffBox').innerHTML=''; renderPreview(); }
-function compile(){ renderPreview(); document.getElementById('status').innerText='Compiled ✓ • No errors'; alert('Compiled successfully. Check PDF Preview.'); }
-function downloadTex(){ let b=new Blob([editor.value],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ikem.tex'; a.click(); }
-function downloadPDF(){ window.print(); }
-function newProject(){ if(confirm('Start new project?')){ editor.value=''; renderPreview(); } }
-function importFile(){ document.getElementById('fileInput').click(); }
-function handleFile(e){ let f=e.target.files[0]; let r=new FileReader(); r.onload=()=>{ editor.value=r.result; renderPreview(); }; r.readAsText(f); }
-// PHASE 3
+function setMode(m){mode=m;['modeChat','modeEdit','modeSlides'].forEach(id=>document.getElementById(id).classList.remove('active'));document.getElementById(m==='chat'?'modeChat':m==='edit'?'modeEdit':'modeSlides').classList.add('active');}
+function useTemplate(t){
+  if(t==='ieee')editor.value=`\\documentclass[conference]{IEEEtran}\n\\title{Title}\n\\author{Author}\n\\begin{document}\n\\maketitle\n\\section{Introduction}\nIntroduction here.\n\\end{document}`;
+  if(t==='apa')editor.value=`\\documentclass[man]{apa7}\n\\title{Title}\n\\author{Author}\n\\begin{document}\n\\maketitle\n\\section{Introduction}\nIntroduction here.\n\\end{document}`;
+  if(t==='beamer'){editor.value=`\\documentclass{beamer}\n\\begin{document}\n\\begin{frame}\n\\frametitle{Title Slide}\nContent here.\n\\end{frame}\n\\end{document}`;setMode('slides');}
+  renderPreview();queueSave();
+}
+function insertSnippet(k){
+  if(k==='equation')editor.value+='\n\\begin{equation}\nE = mc^2\n\\end{equation}\n';
+  if(k==='table')editor.value+='\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{|c|c|}\n\\hline A & B \\\\ \\hline\n1 & 2 \\\\ \\hline\n\\end{tabular}\n\\caption{Table caption}\n\\end{table}\n';
+  if(k==='figure')editor.value+='\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.8\\textwidth]{figure.png}\n\\caption{Figure caption}\n\\end{figure}\n';
+  renderPreview();queueSave();
+}
+async function searchArxiv(){
+  let q=prompt('What topic do you want to search on arXiv?');if(!q)return;
+  document.getElementById('status').innerText='Searching arXiv...';
+  let data=await (await fetch('/arxiv?q='+encodeURIComponent(q))).json();
+  if(!data.papers?.length)return alert('No papers found');
+  let text=data.papers.map((p,i)=>(i+1)+'. '+p.title+'\n'+p.authors+' ('+p.year+')').join('\n\n');
+  if(confirm(text+'\n\nOK to insert first paper citation?')){editor.value+='\n% From arXiv: '+data.papers[0].title+'\n'+data.papers[0].bibtex+'\n'+data.papers[0].cite+'\n';renderPreview();queueSave();}
+  document.getElementById('status').innerText='Ready';
+}
+async function handleImage(e){
+  let f=e.target.files[0];if(!f)return;
+  document.getElementById('status').innerText='Converting image to LaTeX...';
+  let r=new FileReader();
+  r.onload=async()=>{
+    let data=await (await fetch('/image-to-latex',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:r.result})})).json();
+    if(data.error)return alert(data.error);
+    editor.value+='\n% From image:\n'+data.text+'\n';renderPreview();queueSave();
+    document.getElementById('status').innerText='Image converted ✓';
+  };r.readAsDataURL(f);
+}
+async function sendChat(){
+  let inp=document.getElementById('chatInput'),prompt=inp.value.trim();if(!prompt)return;inp.value='';
+  document.getElementById('status').innerText='Ikem is thinking...';
+  let data=await (await fetch('/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,doc:editor.value,history:history.join('\n'),mode})})).json();
+  if(data.error){document.getElementById('status').innerText='Error: '+data.error;return;}
+  if(mode==='chat')alert('Ikem: '+data.text.slice(0,1200));
+  else{lastDoc=editor.value;editor.value=data.text;document.getElementById('diffBox').innerHTML=`<div class="diff"><b>AI suggested changes.</b><br><button class="keep" onclick="keepEdit()">✓ Keep</button><button class="undo" onclick="undoEdit()">↩ Undo</button></div>`;renderPreview();}
+  document.getElementById('status').innerText='Ready';history.push('User: '+prompt);
+}
+function keepEdit(){document.getElementById('diffBox').innerHTML='';queueSave();saveVersion(true);}
+function undoEdit(){editor.value=lastDoc;document.getElementById('diffBox').innerHTML='';renderPreview();}
+function compile(){renderPreview();alert('Compiled successfully. Check PDF Preview.');}
+function downloadTex(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([editor.value],{type:'text/plain'}));a.download='ikem.tex';a.click();}
 function startVoice(){
-  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ alert('Voice not supported in this browser. Use Chrome.'); return; }
-  let rec = new SR(); rec.lang='en-US'; rec.start();
-  document.getElementById('status').innerText='🎤 Listening... speak now';
-  rec.onresult = (ev)=>{ let text = ev.results[0][0].transcript; document.getElementById('chatInput').value = text; document.getElementById('status').innerText='Voice: '+text+' — Press Send'; };
-  rec.onerror = ()=>{ document.getElementById('status').innerText='Voice failed, try again'; };
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return alert('Voice not supported. Use Chrome.');
+  let rec=new SR();rec.lang='en-US';rec.start();
+  document.getElementById('status').innerText='🎤 Listening...';
+  rec.onresult=ev=>{document.getElementById('chatInput').value=ev.results[0][0].transcript;document.getElementById('status').innerText='Voice captured. Press Send.';};
 }
-function shareProject(){
-  let link = window.location.href;
-  navigator.clipboard.writeText(link).then(()=>alert('Link copied! Share this link with anyone:\n'+link+'\n\nNote: For full real-time collaboration like Prism, we will add login + live sync in next update. For now, anyone with the link can open Ikem.'));
-}
+function shareProject(){navigator.clipboard.writeText(location.href).then(()=>alert('Link copied. They will need to create their own account to use Ikem.'));}
 function saveVersion(auto){
-  let versions = JSON.parse(localStorage.getItem('ikem_versions')||'[]');
-  versions.unshift({time: new Date().toLocaleString(), text: editor.value});
-  versions = versions.slice(0,20);
-  localStorage.setItem('ikem_versions', JSON.stringify(versions));
-  renderHistory();
-  if(!auto) alert('Version saved! You can restore it from Version History on the left.');
+  let v=JSON.parse(localStorage.getItem('ikem_versions')||'[]');
+  v.unshift({time:new Date().toLocaleString(),text:editor.value});v=v.slice(0,20);
+  localStorage.setItem('ikem_versions',JSON.stringify(v));renderHistory();
+  if(!auto)alert('Version saved.');
 }
 function renderHistory(){
-  let versions = JSON.parse(localStorage.getItem('ikem_versions')||'[]');
-  document.getElementById('historyList').innerHTML = versions.map((v,i)=>`<div class="history-item" onclick="restoreVersion(${i})">🕒 ${v.time} — ${v.text.split(/\\s+/).length} words</div>`).join('') || '<div style="font-size:12px;color:#777">No versions yet. Click Save Version.</div>';
+  let v=JSON.parse(localStorage.getItem('ikem_versions')||'[]');
+  document.getElementById('historyList').innerHTML=v.map((x,i)=>`<div class="history-item" onclick="restoreVersion(${i})">🕒 ${x.time}</div>`).join('')||'<div style="font-size:12px;color:#777">No versions yet.</div>';
 }
-function restoreVersion(i){
-  let versions = JSON.parse(localStorage.getItem('ikem_versions')||'[]');
-  if(confirm('Restore this version? Current work will be saved as a new version first.')){
-    saveVersion(true); editor.value = versions[i].text; renderPreview(); saveLocal();
-  }
-}
+function restoreVersion(i){let v=JSON.parse(localStorage.getItem('ikem_versions')||'[]');if(confirm('Restore this version?')){saveVersion(true);editor.value=v[i].text;renderPreview();queueSave();}}
 function addComment(){
-  let inp=document.getElementById('commentInput'); let t=inp.value.trim(); if(!t) return; inp.value='';
-  let comments = JSON.parse(localStorage.getItem('ikem_comments')||'[]');
-  comments.push(t); localStorage.setItem('ikem_comments', JSON.stringify(comments)); renderComments();
+  let inp=document.getElementById('commentInput'),t=inp.value.trim();if(!t)return;inp.value='';
+  let c=JSON.parse(localStorage.getItem('ikem_comments')||'[]');c.push(t);
+  localStorage.setItem('ikem_comments',JSON.stringify(c));renderComments();
 }
 function renderComments(){
-  let comments = JSON.parse(localStorage.getItem('ikem_comments')||'[]');
-  document.getElementById('commentList').innerHTML = comments.map(c=>`<div class="comment">💬 ${c}</div>`).join('') || '<div style="font-size:12px;color:#777">No comments yet.</div>';
+  let c=JSON.parse(localStorage.getItem('ikem_comments')||'[]');
+  document.getElementById('commentList').innerHTML=c.map(x=>`<div class="comment">💬 ${x}</div>`).join('')||'<div style="font-size:12px;color:#777">No comments yet.</div>';
 }
-let saved=localStorage.getItem('ikem_doc'); if(saved) editor.value=saved;
-renderPreview(); renderHistory(); renderComments();
+renderPreview();renderHistory();renderComments();
 </script>
 </body>
 </html>
